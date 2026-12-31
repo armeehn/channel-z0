@@ -1,6 +1,6 @@
 # GROUND ZERO — opening titles
 
-**DOC NO. RL-Z0-GND-B · REV. G**
+**DOC NO. RL-Z0-GND-B · REV. H**
 
 A 60-second cold open for the nightly GROUND ZERO slot, played straight. A
 distress signal leaves Earth and is addressed to no one; it goes unanswered
@@ -197,3 +197,41 @@ path and same five minutes, so nothing in the schedule moves.
 <td align="right"><b>PARRY ♻ RIPOSTE ♻ RECYCLE ♻ REPEAT</b><br>Riposte Laboratories Inc.</td>
 </tr>
 </table>
+
+---
+
+## Making an episode
+
+Clips go in a folder and an episode comes out. Source: `tools/z0-gz-episode/`.
+
+```
+\\x.hq\share\channel-z0\ground-zero\
+  HOW TO.txt
+  episode-01\
+    1 Contact\  2 The Interview\  3 The Baguette Test\  4 Field Notes\  5 The Verdict\
+    STATUS.txt          waiting, building, ready, or which clip is at fault
+  EPISODE 01.mp4        titles, then card + clips per folder, then NEXT CONTACT
+```
+
+| File | Does | Runs on |
+|---|---|---|
+| `drop.py` | Watches the folder, copies clips, writes `STATUS.txt` | x, every minute |
+| `plan.py` | Folder names to running order | x and the node |
+| `episode.py` | Builds one episode and gates it | the playout node |
+| `media.py` | ffmpeg and ffprobe | the playout node |
+
+- An empty folder gets no card. The cards are numbered `01 OF 05`, so a
+  skipped folder leaves a gap in the numbers.
+- Clips are levelled to -16 LUFS. The titles are quiet on purpose and stay so.
+- HDR phone clips are tone-mapped. Upright and wide clips keep black bars
+  unless the name has the word `crop` in it.
+- The titles are inside the episode. The slot already opens with `gz_open`,
+  so a slot that plays an episode must drop that item or air them twice.
+- **Nothing here puts an episode on air.**
+
+Install on x with `tools/z0-gz-episode/install.sh`, and again after a change
+to `plan.py` or `drop.py`. `install.sh --off` stops it. The node's half
+follows main through `z0-tools-sync`.
+
+`test_episode.py` needs ffmpeg for its picture and sound checks. CI has none
+and prints them as SKIPPED, so run it on the node before a merge.
