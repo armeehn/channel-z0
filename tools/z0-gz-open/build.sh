@@ -59,7 +59,7 @@ cat > "$WORK/$NAME.nfo" <<XML
   <sorttitle>ground zero - opening titles</sorttitle>
   <mpaa>Z0-GENERAL</mpaa>
   <outline>Opening titles for GROUND ZERO.</outline>
-  <plot>Opening titles for GROUND ZERO. The day, from the point it happened.</plot>
+  <plot>Opening titles for GROUND ZERO. Somebody had to answer it.</plot>
   <tag>media</tag>
   <tag>opens</tag>
   <tag>groundzero</tag>

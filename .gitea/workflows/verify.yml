@@ -122,6 +122,8 @@ jobs:
       # monospace face on the runner) and run for real in build.sh.
       - name: Lockup
         run: python3 tools/z0-gz-open/test_logo.py
+      - name: GROUND ZERO card and slot
+        run: python3 tools/z0-gz-open/test_card.py
       - name: Transition cards
         run: python3 tools/z0-transitions/test_transitions.py
 

@@ -174,7 +174,7 @@ def strand_to_next(title, content, minutes, discard=6):
             {"epg_group": False}]
 
 
-def coming_soon(title, card, until, discard=6):
+def coming_soon(title, card, until, discard=6, opening=None):
     """A slot that is reserved but has no programme yet: the card HOLDS the
     whole block. Nothing else airs in it.
 
@@ -207,9 +207,18 @@ def coming_soon(title, card, until, discard=6):
 
     The card carries a slow sliding accent marker for exactly one reason: an
     hour of a genuinely static frame reads as a frozen channel rather than a
-    held slot."""
+    held slot.
+
+    `opening` is the programme's own title sequence. It plays once, on the
+    hour, inside the same guide entry, and then the card holds the rest. It is
+    the programme's furniture and not other programming, so the slot is still
+    blocked off."""
+    head = []
+    if opening:
+        head = [{"count": 1, "content": opening, "custom_title": title}]
     return [
         {"epg_group": True},
+        *head,
         {
             "pad_until": until,
             "tomorrow": False,
@@ -292,15 +301,16 @@ def day_plan(name, spec):
     # ── Early evening ─────────────────────────────────────────────────────────
     # 19:00 GROUND ZERO and 00:00 SIGN-OFF are the two fixed points that never
     # move — the station's heartbeat. GROUND ZERO has no footage yet, so the
-    # slot is held at the right time: it opens on the programme's COMING SOON
-    # card and is then filled from the newsreel pool. The shape of the day is
+    # slot is held at the right time: it opens on the programme's titles and
+    # the COMING SOON card holds the rest of the hour. The shape of the day is
     # the point, and the card is what tells a viewer the slot is reserved
     # rather than broken.
     P.append({"sequence": "weather_break"})
     nb_title, nb_content = spec.get(
         "neighbourhood", ("THE NEIGHBOURHOOD DESK", "pl_neighbourhood"))
     P += strand(nb_title, nb_content, "19:00")
-    P += coming_soon("GROUND ZERO — COMING SOON", "coming_soon_gnd", "20:00")
+    P += coming_soon("GROUND ZERO — COMING SOON", "coming_soon_gnd", "20:00",
+                     opening="gz_open")
 
     # ── Prime ─────────────────────────────────────────────────────────────────
     P += programme(*spec["prime"])
@@ -338,7 +348,7 @@ def day_plan(name, spec):
     else:
         P += strand("SHORT SUBJECTS", "pl_short_subjects", "22:00")
         P += coming_soon("GROUND ZERO ENCORE — COMING SOON",
-                         "coming_soon_gnd", "23:00")
+                         "coming_soon_gnd", "23:00", opening="gz_open")
         # No SHORT SUBJECTS strand after this break: the COMING SOON card
         # above already pads to 23:00 with `trim`, so the clock is AT 23:00
         # when the break starts and a `pad_until: 23:00` here would name a
