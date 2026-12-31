@@ -334,7 +334,12 @@ def test_colours_survive(tmp):
         "setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=pc"))
     out = os.path.join(tmp, "out.mp4")
     # A relative work folder, as typed by hand.
-    episode.build(ep, furn, os.path.relpath(os.path.join(tmp, "work")), out)
+    before = os.getcwd()
+    os.chdir(tmp)
+    try:
+        episode.build(ep, furn, "work", out)
+    finally:
+        os.chdir(before)
     for at, name in ((2.5, "HD"), (3.5, "SD"), (4.5, "full range")):
         got = pixel(out, at, 320, 240)
         off = max(abs(a - b) for a, b in zip(got, (0x30, 0xA0, 0x40)))
