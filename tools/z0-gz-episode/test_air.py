@@ -51,6 +51,9 @@ class Station:
     def _run(self, tool, *args):
         if args[0] == "when":
             return {"airs": self.booked}
+        if os.path.exists(self.folder + "/STATUS.txt"):
+            with open(self.folder + "/STATUS.txt", encoding="utf-8-sig") as fh:
+                self.during = fh.read()
         if self.down:
             raise self.air.node.NodeError("node is down")
         name = os.path.basename(args[-1]) if args[-1].endswith(".mp4") else "card"
@@ -171,6 +174,20 @@ def test_a_bad_file_is_named_and_skipped(tmp):
         reel, text = z0.look(at(2, "12:00"))
         check(reel == "EPISODE 02.mp4", "%r is in place" % reel)
         check("PROBLEM. EPISODE 01.mp4 cannot be read." in text, text)
+
+
+def test_status_says_when_it_is_working(tmp):
+    # A build takes minutes.  STATUS.txt said EMPTY for all of them.
+    with Station(tmp) as z0:
+        z0.look(at(2, "12:00"))
+        z0.approve("EPISODE 01.mp4")
+        _, text = z0.look(at(2, "12:05"))
+        check(z0.during.startswith("WORKING. EPISODE 01 "), z0.during)
+        check(text.startswith("READY."), text)
+        z0.pull("EPISODE 01.mp4")
+        _, text = z0.look(at(2, "12:10"))
+        check(z0.during.startswith("WORKING.") and "coming soon" in z0.during, z0.during)
+        check(text.startswith("EMPTY."), text)
 
 
 def test_a_machine_fault_keeps_the_old_reel(tmp):
