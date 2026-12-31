@@ -40,6 +40,9 @@ jobs:
       - name: Install the validator dependencies
         run: python3 -m pip install --quiet "pyyaml==6.0.3" "jsonschema==4.26.0"
 
+      - name: No prime-time film runs past midnight
+        run: python3 tools/test_prime_length.py
+
       # Every variant, not just the one on air. The seasonal schedules are the
       # ones nobody looks at until the morning they are deployed, which is the
       # worst possible moment to discover they reference something that has
