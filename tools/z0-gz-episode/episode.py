@@ -95,6 +95,8 @@ def build(ep, media_dir, work, out):
     if not order:
         raise ClipError("There are no clips in the folders yet.")
 
+    # ffmpeg reads the parts list relative to the list, not to us.
+    work = os.path.abspath(work)
     shutil.rmtree(work, ignore_errors=True)
     os.makedirs(work)
 
