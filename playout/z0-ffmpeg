@@ -1,0 +1,55 @@
+#!/bin/bash
+# Channel Z0 — stand between ErsatzTV and ffmpeg, and fix one filter graph.
+#
+#   ErsatzTV ──args──▶ z0-ffmpeg ──exec──▶ /usr/local/bin/ffmpeg
+#
+# WHY. A clip that is already 854x480 needs no scaling and no padding, so
+# ErsatzTV 26.7.1 downloads the decoder's own surface and draws the rails on
+# it. H.264 decodes in blocks of 16, so that surface is 864 wide. ffmpeg
+# 8.1.2 then copies the picture into a frame of the surface's width, 864, and
+# the encoder's 854 surface refuses it:
+#
+#   [hwupload] Failed to upload frame: -22        (exit code 234)
+#
+# Every bump and house promo died that way, about 130 a day. A 4:3 item never
+# did, because pad_vaapi gives it a fresh surface exactly 854 wide.
+#
+# WHAT. `crop=iw:ih:0:0` straight after the download cuts nothing. It gives
+# the overlay a link of its own, so the copy is made at the picture's width.
+# Every other command goes through untouched.
+#
+# INSTALL. ErsatzTV's `ffmpeg.ffmpeg_path` points here; see playout/README.md.
+# DROP IT when the node moves to ErsatzTV 26.11 or later: that release builds
+# its graphs with a different engine.
+set -u
+
+REAL="${Z0_REAL_FFMPEG:-/usr/local/bin/ffmpeg}"
+TIGHTEN='crop=iw:ih:0:0'
+DOWNLOAD_RE='^(.*hwdownload,format=[a-z0-9|]+)(\[.*)$'
+
+# Print the graph, tightened if it is the one that fails.
+tighten() {
+  local graph="$1"
+
+  if [[ "$graph" == *pad_vaapi* || ! "$graph" =~ $DOWNLOAD_RE ]]; then
+    printf '%s' "$graph"
+    return
+  fi
+
+  printf '%s,%s%s' "${BASH_REMATCH[1]}" "$TIGHTEN" "${BASH_REMATCH[2]}"
+}
+
+args=()
+previous=''
+for arg in "$@"; do
+  if [[ "$previous" == -filter_complex ]]; then
+    arg="$(tighten "$arg")"
+  fi
+
+  args+=("$arg")
+  previous="$arg"
+done
+
+# exec, so ErsatzTV's kill, stdin (the rails arrive on it) and exit code all
+# belong to ffmpeg itself.
+exec "$REAL" "${args[@]}"
