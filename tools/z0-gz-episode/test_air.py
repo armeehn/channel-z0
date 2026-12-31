@@ -7,6 +7,7 @@ The picture checks need ffmpeg; without it they are reported as SKIPPED.
 """
 import os
 import sqlite3
+import subprocess
 import sys
 import tempfile
 from datetime import datetime
@@ -196,14 +197,14 @@ def test_a_folder_is_not_an_episode(tmp):
 REEL_S = 8
 
 
-def build_reel(tmp, episode_colour=None, seconds=3):
+def build_reel(tmp, episode_colour=None, seconds=3, art=()):
     import plan
     import reel
     media_dir = os.path.join(tmp, "media")
     furniture(media_dir)
     clip(os.path.join(media_dir, plan.HOLD_FILE), "red", "640x480", 2, "-12dB")
     for i, colour in enumerate(("blue", "green")):
-        clip(os.path.join(media_dir, "generative/z0-%d.mp4" % i), colour, "854x480", 3)
+        clip(os.path.join(media_dir, "generative/z0-%d.mp4" % i), colour, "854x480", 3, *art)
     args = []
     if episode_colour:
         args = [os.path.join(tmp, "EPISODE 01.mp4")]
@@ -250,6 +251,20 @@ def test_a_long_episode_is_cut_to_the_reel(tmp):
     check(is_colour(pixel(path, 7.5, 320, 240), "white"), "the episode stops early")
 
 
+def test_a_late_picture_leaves_no_gap(tmp):
+    # Ten of the station's own clips start their picture one frame after
+    # their sound.  Joined, each one left a hole and made the reel longer.
+    late = ("-12dB", 30, ("-vf", "setpts=PTS+1/(30*TB)", "-pix_fmt", "yuv420p"))
+    path, _ = build_reel(tmp, "white", art=late)
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v",
+                          "-show_entries", "packet=pts_time", "-of", "csv=p=0", path],
+                         capture_output=True, text=True, check=True).stdout.split()
+    times = sorted(float(t.strip(",")) for t in out)
+    check(len(times) == REEL_S * 30, "%d pictures, not %d" % (len(times), REEL_S * 30))
+    widest = max(b - a for a, b in zip(times, times[1:]))
+    check(widest < 0.034, "a hole of %.3f s" % widest)
+
+
 def test_airings_come_from_the_playout(tmp):
     import plan
     import reel
@@ -273,7 +288,8 @@ def test_airings_come_from_the_playout(tmp):
 
 
 FFMPEG_TESTS = (test_reel_without_an_episode, test_reel_with_an_episode,
-                test_a_long_episode_is_cut_to_the_reel)
+                test_a_long_episode_is_cut_to_the_reel,
+                test_a_late_picture_leaves_no_gap)
 
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
