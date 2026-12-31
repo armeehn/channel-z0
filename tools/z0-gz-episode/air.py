@@ -131,6 +131,14 @@ def status_text(seen, good, other, airs):
     return "\n".join(lines) + "\n"
 
 
+def working_text(name):
+    """What STATUS.txt says for the minutes a build takes."""
+    if name is None:
+        return "WORKING. The coming soon card is going back in place.\n"
+    return ("WORKING. %s is being prepared. It takes a few minutes. "
+            "Until then nothing changes on air.\n" % os.path.splitext(name)[0])
+
+
 def _visit(folder, seen, now):
     """One pass.  Changes `seen`."""
     local = datetime.fromtimestamp(now)
@@ -155,6 +163,8 @@ def _visit(folder, seen, now):
         mark = _mark(os.path.join(folder, name)) if name else _card_mark()
         if mark == seen.get("mark") and name == seen.get("name"):
             break
+        drop.say(status, working_text(name))
+        seen.pop("told", None)
         try:
             _put_in_place(folder, name)
         except node.BadInput as err:
