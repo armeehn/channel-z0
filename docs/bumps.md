@@ -74,12 +74,14 @@ playing. The pool is only ever added to: nothing retires a clip that works.
 
 ## Rendering
 
-Needs numpy, PIL, an ffmpeg with libx264. That is forge, not LXC 111. From x:
+Needs numpy, PIL, an ffmpeg with libx264. The playout node has all three
+(`python3-numpy`, `python3-pil`). It renders 3 clips at a time behind the
+channel's encoder, about 20 s each. From x:
 
 ```
-z0 bumps render 24            # 8 math, 8 glitch, 8 lsys on forge, new seeds
-z0 bumps ship                 # forge → x → node, scan, collections refreshed
-z0 promos refresh             # store + api.hq → forge → node; folder is a mirror
+z0 bumps render 24            # 8 math, 8 glitch, 8 lsys on the node, new seeds
+z0 bumps ship                 # into the pool, scan, collections refreshed
+z0 promos refresh             # store + api.hq → node; folder is a mirror
 z0 pool                       # what the node holds per family
 ```
 
