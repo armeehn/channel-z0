@@ -16,7 +16,7 @@ station runs: its own. Two kinds, two folders, two collections
                         [--extra z0-promos-extra.yml] [--seed N] [--jobs J]
 
 `fetch` runs where the store and api.hq are reachable (x); `render` runs where
-numpy is (forge). The feed is a directory: products.json, projects.json,
+numpy is (the playout node). The feed is a directory: products.json, projects.json,
 software.json, images/<handle>.png. A spot is deterministic in its handle, so
 a refresh re-renders only what changed and the folder is a mirror of the feed
 — the shipper syncs promos/ with --delete, unlike bumps/ which only grows.

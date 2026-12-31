@@ -24,7 +24,7 @@ Three families, three folders, three collections (lists/z0-lists.yml):
 Output is the house spec for station furniture: 854x480, 30 fps, H.264 under
 3000 kbps, AAC 48 kHz, one .nfo sidecar per clip so the tags are explicit
 (an NFO that omits a tag deletes it — see tools/z0-nfo.py). Needs numpy, PIL
-and an ffmpeg with libx264: that is forge, not LXC 111 (numpy is broken there).
+and an ffmpeg with libx264: the playout node has all three.
 
 Every clip is deterministic in (genre, seed): re-rendering the same seed gives
 the same file, so a bad clip can be reproduced and a good one regenerated.
