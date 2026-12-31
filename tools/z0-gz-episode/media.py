@@ -90,11 +90,12 @@ def _picture(framing, transfer):
     """Square the pixels, fit the frame, and only then tone-map, because
     640x480 is a thirtieth of the work of 4K."""
     fit = "decrease" if framing is Framing.WHOLE else "increase"
+    # `start_time=0`: a picture that starts after its sound would leave a hole.
     edge = ("pad=%d:%d:(ow-iw)/2:(oh-ih)/2" if framing is Framing.WHOLE
             else "crop=%d:%d") % (WIDTH, HEIGHT)
     return ("scale=trunc(iw*sar/2)*2:ih,setsar=1,"
             "scale=%d:%d:force_original_aspect_ratio=%s:force_divisible_by=2,"
-            "%sformat=yuv420p,%s,fps=%d,tpad=stop_mode=clone:stop_duration=1"
+            "%sformat=yuv420p,%s,fps=%d:start_time=0,tpad=stop_mode=clone:stop_duration=1"
             % (WIDTH, HEIGHT, fit, TONEMAP if transfer in HDR else "", edge, FPS))
 
 
@@ -127,12 +128,14 @@ def encode(src, dst, shape, frames, framing, gain):
           "-video_track_timescale", "15360", "-c:a", "pcm_s16le", "-f", "mov", dst])
 
 
-def join(parts, listing, dst):
-    """The picture is copied, so it is encoded once and not twice."""
+def join(parts, listing, dst, seconds=None):
+    """The picture is copied, so it is encoded once and not twice.  With
+    `seconds` the end is cut there, to the frame."""
     with open(listing, "w", encoding="utf-8") as fh:
         for path in parts:
             fh.write("file '%s'\n" % path.replace("'", "'\\''"))
 
     _run(["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
           "-f", "concat", "-safe", "0", "-i", listing, "-c:v", "copy",
-          "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", dst])
+          "-c:a", "aac", "-b:a", "160k", *([] if seconds is None else ["-t", str(seconds)]),
+          "-movflags", "+faststart", dst])

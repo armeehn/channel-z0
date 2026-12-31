@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks on the GROUND ZERO slot: the card that holds it and what opens it.
+"""Checks on the GROUND ZERO slot: the card that holds it and what it books.
 
 The COMING SOON card kept the first identity's reticle on air from 2026-08-14,
 months after the titles had dropped it.  The rule was only written as a test
@@ -18,8 +18,7 @@ CARD = os.path.join(REPO, "playout", "cards", "ground-zero.html")
 CONTENT = os.path.join(REPO, "playout", "_content.yml")
 sys.path[:0] = [HERE, os.path.join(REPO, "tools")]
 
-CARD_POOL = "coming_soon_gnd"
-OPEN_KEY = "gz_open"
+SLOT_KEY = "gz_tonight"
 # Class names and words of the old mark: rings, arms, dot, strapline.
 TARGET_WORDS = r"reticle|crosshair|epicentre|\bcross\b|\bc[xy]\b"
 # 19:00 every night, 22:00 Monday to Friday.
@@ -83,37 +82,36 @@ def test_art_is_the_lockup():
           % (off.getbbox(),))
 
 
-def test_slots_open_with_the_titles():
-    """The titles play once, then the card holds the slot to the clock."""
+def test_slots_play_tonights_file():
+    """One file, cut on the clock, and nothing else under the title."""
     slots = 0
     for day in week():
         for i, ins in enumerate(day):
-            if ins.get("content") != CARD_POOL:
+            if not str(ins.get("custom_title", "")).startswith("GROUND ZERO"):
                 continue
             slots += 1
-            before = day[i - 1]
-            check(before.get("content") == OPEN_KEY and before.get("count") == 1,
-                  "%s does not open with the titles" % ins["custom_title"])
-            check(before.get("custom_title") == ins["custom_title"],
-                  "%s: the titles are a separate guide entry" % ins["custom_title"])
+            name = ins["custom_title"]
+            check(ins.get("content") == SLOT_KEY, "%s plays %r" % (name, ins.get("content")))
+            check("pad_until" in ins and ins.get("trim") is True,
+                  "%s is not cut on the clock" % name)
+            check("COMING SOON" not in name, "the guide says COMING SOON over an episode")
+            check(day[i - 1] == {"epg_group": True} and day[i + 1] == {"epg_group": False},
+                  "%s is not one guide entry" % name)
     check(slots == SLOTS_PER_WEEK, "%d GROUND ZERO slots, not %d"
           % (slots, SLOTS_PER_WEEK))
 
 
-def test_titles_are_never_padded():
-    """Sixty seconds under a pad would be booked sixty times an hour."""
-    for day in week():
-        for ins in day:
-            if ins.get("content") == OPEN_KEY:
-                check("pad_until" not in ins and "pad_to_next" not in ins,
-                      "the titles are padded")
-
-
-def test_open_key_resolves():
+def test_the_file_is_the_one_the_reel_builder_writes():
+    """The key finds it by the tags reel.py gives it."""
     text = read(CONTENT)
-    check(re.search(r"^\s+key: %s\n\s+query: 'type:other_video AND tag:opens "
-                    r"AND tag:groundzero'" % OPEN_KEY, text, flags=re.M),
-          "_content.yml has no %s key" % OPEN_KEY)
+    check(re.search(r"^\s+key: %s\n\s+query: 'type:other_video AND tag:tonight "
+                    r"AND tag:groundzero'" % SLOT_KEY, text, flags=re.M),
+          "_content.yml has no %s key" % SLOT_KEY)
+    sys.path.insert(0, os.path.join(REPO, "tools", "z0-gz-episode"))
+    import reel
+    for tag in ("tonight", "groundzero"):
+        check("<tag>%s</tag>" % tag in reel.NFO, "the reel is not tagged %s" % tag)
+    check(reel.REEL_S > 65 * 60, "the reel can run out before its slot does")
 
 
 if __name__ == "__main__":

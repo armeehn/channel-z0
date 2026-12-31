@@ -235,13 +235,10 @@ playout:
   - epg_group: false
   - sequence: 'graphics_up'
   - epg_group: true
-  - count: 1
-    content: 'gz_open'
-    custom_title: 'GROUND ZERO — COMING SOON'
   - pad_until: '19:58'
     tomorrow: false
-    content: 'coming_soon_gnd'
-    custom_title: 'GROUND ZERO — COMING SOON'
+    content: 'gz_tonight'
+    custom_title: 'GROUND ZERO'
     discard_attempts: 6
     trim: true
   - epg_group: false
@@ -291,13 +288,10 @@ playout:
   - epg_group: false
   - sequence: 'graphics_up'
   - epg_group: true
-  - count: 1
-    content: 'gz_open'
-    custom_title: 'GROUND ZERO ENCORE — COMING SOON'
   - pad_until: '22:56'
     tomorrow: false
-    content: 'coming_soon_gnd'
-    custom_title: 'GROUND ZERO ENCORE — COMING SOON'
+    content: 'gz_tonight'
+    custom_title: 'GROUND ZERO — ENCORE'
     discard_attempts: 6
     trim: true
   - epg_group: false
@@ -591,13 +585,10 @@ playout:
   - epg_group: false
   - sequence: 'graphics_up'
   - epg_group: true
-  - count: 1
-    content: 'gz_open'
-    custom_title: 'GROUND ZERO — COMING SOON'
   - pad_until: '19:58'
     tomorrow: false
-    content: 'coming_soon_gnd'
-    custom_title: 'GROUND ZERO — COMING SOON'
+    content: 'gz_tonight'
+    custom_title: 'GROUND ZERO'
     discard_attempts: 6
     trim: true
   - epg_group: false
@@ -647,13 +638,10 @@ playout:
   - epg_group: false
   - sequence: 'graphics_up'
   - epg_group: true
-  - count: 1
-    content: 'gz_open'
-    custom_title: 'GROUND ZERO ENCORE — COMING SOON'
   - pad_until: '22:56'
     tomorrow: false
-    content: 'coming_soon_gnd'
-    custom_title: 'GROUND ZERO ENCORE — COMING SOON'
+    content: 'gz_tonight'
+    custom_title: 'GROUND ZERO — ENCORE'
     discard_attempts: 6
     trim: true
   - epg_group: false
@@ -931,13 +919,10 @@ playout:
   - epg_group: false
   - sequence: 'graphics_up'
   - epg_group: true
-  - count: 1
-    content: 'gz_open'
-    custom_title: 'GROUND ZERO — COMING SOON'
   - pad_until: '19:58'
     tomorrow: false
-    content: 'coming_soon_gnd'
-    custom_title: 'GROUND ZERO — COMING SOON'
+    content: 'gz_tonight'
+    custom_title: 'GROUND ZERO'
     discard_attempts: 6
     trim: true
   - epg_group: false
@@ -1269,13 +1254,10 @@ playout:
   - epg_group: false
   - sequence: 'graphics_up'
   - epg_group: true
-  - count: 1
-    content: 'gz_open'
-    custom_title: 'GROUND ZERO — COMING SOON'
   - pad_until: '19:58'
     tomorrow: false
-    content: 'coming_soon_gnd'
-    custom_title: 'GROUND ZERO — COMING SOON'
+    content: 'gz_tonight'
+    custom_title: 'GROUND ZERO'
     discard_attempts: 6
     trim: true
   - epg_group: false
@@ -1605,13 +1587,10 @@ playout:
   - epg_group: false
   - sequence: 'graphics_up'
   - epg_group: true
-  - count: 1
-    content: 'gz_open'
-    custom_title: 'GROUND ZERO — COMING SOON'
   - pad_until: '19:58'
     tomorrow: false
-    content: 'coming_soon_gnd'
-    custom_title: 'GROUND ZERO — COMING SOON'
+    content: 'gz_tonight'
+    custom_title: 'GROUND ZERO'
     discard_attempts: 6
     trim: true
   - epg_group: false
@@ -1661,13 +1640,10 @@ playout:
   - epg_group: false
   - sequence: 'graphics_up'
   - epg_group: true
-  - count: 1
-    content: 'gz_open'
-    custom_title: 'GROUND ZERO ENCORE — COMING SOON'
   - pad_until: '22:56'
     tomorrow: false
-    content: 'coming_soon_gnd'
-    custom_title: 'GROUND ZERO ENCORE — COMING SOON'
+    content: 'gz_tonight'
+    custom_title: 'GROUND ZERO — ENCORE'
     discard_attempts: 6
     trim: true
   - epg_group: false
@@ -1961,13 +1937,10 @@ playout:
   - epg_group: false
   - sequence: 'graphics_up'
   - epg_group: true
-  - count: 1
-    content: 'gz_open'
-    custom_title: 'GROUND ZERO — COMING SOON'
   - pad_until: '19:58'
     tomorrow: false
-    content: 'coming_soon_gnd'
-    custom_title: 'GROUND ZERO — COMING SOON'
+    content: 'gz_tonight'
+    custom_title: 'GROUND ZERO'
     discard_attempts: 6
     trim: true
   - epg_group: false
@@ -2017,13 +1990,10 @@ playout:
   - epg_group: false
   - sequence: 'graphics_up'
   - epg_group: true
-  - count: 1
-    content: 'gz_open'
-    custom_title: 'GROUND ZERO ENCORE — COMING SOON'
   - pad_until: '22:56'
     tomorrow: false
-    content: 'coming_soon_gnd'
-    custom_title: 'GROUND ZERO ENCORE — COMING SOON'
+    content: 'gz_tonight'
+    custom_title: 'GROUND ZERO — ENCORE'
     discard_attempts: 6
     trim: true
   - epg_group: false
@@ -2317,13 +2287,10 @@ playout:
   - epg_group: false
   - sequence: 'graphics_up'
   - epg_group: true
-  - count: 1
-    content: 'gz_open'
-    custom_title: 'GROUND ZERO — COMING SOON'
   - pad_until: '19:58'
     tomorrow: false
-    content: 'coming_soon_gnd'
-    custom_title: 'GROUND ZERO — COMING SOON'
+    content: 'gz_tonight'
+    custom_title: 'GROUND ZERO'
     discard_attempts: 6
     trim: true
   - epg_group: false
@@ -2373,13 +2340,10 @@ playout:
   - epg_group: false
   - sequence: 'graphics_up'
   - epg_group: true
-  - count: 1
-    content: 'gz_open'
-    custom_title: 'GROUND ZERO ENCORE — COMING SOON'
   - pad_until: '22:56'
     tomorrow: false
-    content: 'coming_soon_gnd'
-    custom_title: 'GROUND ZERO ENCORE — COMING SOON'
+    content: 'gz_tonight'
+    custom_title: 'GROUND ZERO — ENCORE'
     discard_attempts: 6
     trim: true
   - epg_group: false

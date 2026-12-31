@@ -1,6 +1,6 @@
 # GROUND ZERO — opening titles
 
-**DOC NO. RL-Z0-GND-B · REV. H**
+**DOC NO. RL-Z0-GND-B · REV. I**
 
 A 60-second cold open for the nightly GROUND ZERO slot, played straight. A
 distress signal leaves Earth and is addressed to no one; it goes unanswered
@@ -156,25 +156,37 @@ be anywhere near the level of the A and the E in the last 1.2 s. It measures
 
 ## On air
 
-The titles open the 19:00 slot every night and the 22:00 encore Monday to
-Friday. They play once, inside the slot's own guide entry, and the COMING SOON
-card holds the rest of the hour.
+The 19:00 slot (nightly) and the 22:00 encore (Monday to Friday) play one file,
+`tonight/groundzero/GROUND ZERO - TONIGHT.mp4`. It is always 70:00 long and the
+schedule trims it to the slot.
 
-    19:00                                                        19:58
-    ├ titles 1:00 ┤ card 5:00 ┤ card 5:00 ┤ … ┤ card, trimmed ┤
+    no episode    titles 1:00 ─ COMING SOON card ─ card ─ …
+    an episode    EPISODE 01 ─ station art ─ art ─ …
+
+**Why a file and not a playlist.** ErsatzTV books the schedule two days ahead.
+An episode approved today would first air the day after tomorrow. Swapping the
+file changes tonight, and because the length never changes, nothing the station
+has booked or indexed goes stale.
 
 | Piece | Where |
 |---|---|
-| Content key | `gz_open` in `playout/_content.yml` |
-| Slot | `coming_soon(…, opening="gz_open")` in `tools/z0-build-schedule.py` |
-| Test | `tools/z0-gz-open/test_card.py`, CI job `titles` |
+| Approval | A video in `\\x.hq\share\channel-z0\ground-zero\On Air\` |
+| Watcher | `tools/z0-gz-episode/air.py` on x, every minute |
+| Builder | `tools/z0-gz-episode/reel.py` on the playout node |
+| Content key | `gz_tonight` in `playout/_content.yml` |
+| Tests | `test_air.py`, and `tools/z0-gz-open/test_card.py` for the slots |
 
-**The titles stay in `opens/groundzero/`.** `cards/groundzero/` is the pool
-`coming_soon_gnd` *shuffles* to pad the hour, and an opening shuffled into the
-middle of its own slot is worse than no opening at all.
+- Several approved episodes take turns, one a night. New ones go first.
+- From 18:45 to 23:00 an arrival waits, so the encore repeats the 19:00
+  episode. Taking a video out works at once, at any hour.
+- `On Air\STATUS.txt` reads the next airing from the playout, not from a clock.
+- A file that cannot be read is named there and skipped.
+- The guide says GROUND ZERO either way. It is written two days ahead and
+  cannot know.
+- New titles or a new card reach the file by themselves within a minute.
 
-**An empty content pool is skipped in silence.** Install a file and let
-ErsatzTV index it before a schedule names it. Then deploy the schedule with
+**An empty content pool is skipped in silence.** The file has to be there and
+indexed before a schedule names it. Deploy a schedule with
 `z0-day-align.py --redeploy` on the node, never by copying the file.
 
 ## The card
@@ -186,8 +198,8 @@ wearing the same mark. The first card carried the old reticle and aired from
 
     playout/cards/make-long-cards.sh ground-zero   # -> /var/tmp/z0-cards
 
-It replaces `cards/groundzero/GROUND ZERO - COMING SOON.mp4` on the node, same
-path and same five minutes, so nothing in the schedule moves.
+It replaces `cards/groundzero/GROUND ZERO - COMING SOON.mp4` on the node. The
+On Air watcher puts it into tonight's file.
 
 ---
 
@@ -216,8 +228,11 @@ Clips go in a folder and an episode comes out. Source: `tools/z0-gz-episode/`.
 | File | Does | Runs on |
 |---|---|---|
 | `drop.py` | Watches the folder, copies clips, writes `STATUS.txt` | x, every minute |
+| `air.py` | Puts the On Air folder on air | x, every minute |
+| `node.py` | Copies files to the node and runs its tools | x |
 | `plan.py` | Folder names to running order | x and the node |
 | `episode.py` | Builds one episode and gates it | the playout node |
+| `reel.py` | Builds the file the slots play | the playout node |
 | `media.py` | ffmpeg and ffprobe | the playout node |
 
 - An empty folder gets no card. The cards are numbered `01 OF 05`, so a
@@ -225,13 +240,12 @@ Clips go in a folder and an episode comes out. Source: `tools/z0-gz-episode/`.
 - Clips are levelled to -16 LUFS. The titles are quiet on purpose and stay so.
 - HDR phone clips are tone-mapped. Upright and wide clips keep black bars
   unless the name has the word `crop` in it.
-- The titles are inside the episode. The slot already opens with `gz_open`,
-  so a slot that plays an episode must drop that item or air them twice.
-- **Nothing here puts an episode on air.**
+- The titles are inside the episode.
+- **Building an episode does not air it.** Moving the video into `On Air` does.
 
 Install on x with `tools/z0-gz-episode/install.sh`, and again after a change
-to `plan.py` or `drop.py`. `install.sh --off` stops it. The node's half
+to `plan.py`, `node.py`, `drop.py` or `air.py`. `install.sh --off` stops it. The node's half
 follows main through `z0-tools-sync`.
 
-`test_episode.py` needs ffmpeg for its picture and sound checks. CI has none
-and prints them as SKIPPED, so run it on the node before a merge.
+`test_episode.py` and `test_air.py` need ffmpeg for their picture checks. CI has
+none and prints them as SKIPPED, so run both on the node before a merge.

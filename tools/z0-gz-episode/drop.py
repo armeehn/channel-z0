@@ -11,7 +11,7 @@
     ROOT/EPISODE 01.mp4 ◀──────┘   and ROOT/episode-01/STATUS.txt
 
 x only copies files.  The clips are opened inside the container.
-Nothing here puts an episode on air.
+Nothing here puts an episode on air: air.py does, from the On Air folder.
 """
 import enum
 import fcntl
@@ -26,23 +26,12 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import node
 import plan
 
 SETTLE_S = 120              # nothing has changed for this long: copying is over
 RETRY_S = 1800
 STATE = os.environ.get("Z0_EPISODE_STATE", "/var/lib/z0-episodes/state.json")
-
-NODE = "132"
-STAGE_ON_X = "/z1-pool/channelz0/media/.z0-episodes"
-MEDIA_IN_CT = "/mnt/main-data/channelz0"
-STAGE_IN_CT = MEDIA_IN_CT + "/.z0-episodes"
-TOOL_IN_CT = MEDIA_IN_CT + "/.z0tools/tools/z0-gz-episode/episode.py"
-CT_ROOT = 100000            # root inside the unprivileged container
-EXIT_CLIP = 3               # episode.py's own
-
-# The node is on air.  Its encoder is in another cgroup, so nice alone would
-# not hold this back from it.
-LIMITS = ("CPUWeight=5", "CPUQuota=300%", "Nice=19", "RuntimeMaxSec=7200")
 
 HOW_TO = """\
 Put clips in the episode folder. Two minutes later the build starts.
@@ -52,13 +41,14 @@ Put clips in the episode folder. Two minutes later the build starts.
    Clips dropped outside the folders go in The Interview.
 3. Open STATUS.txt in that folder. It says when the episode is ready.
 4. Watch the finished video. It appears next to this file.
+5. To put it on air, move the video into the On Air folder. It plays at the
+   next 19:00. Take it out again to stop it.
 
 Clips play in name order. Put 1, 2, 3 at the front of a name to change it.
 Put the word crop in a name to fill the screen. Otherwise the whole picture
 shows, with black bars.
-Change any clip and the episode builds again.
-
-This does not put the episode on air.
+Change any clip and the episode builds again. Move the new video to the
+On Air folder to replace the old one.
 """
 
 
@@ -66,10 +56,6 @@ class Verdict(enum.Enum):
     NOTHING = "no clips, or already built"
     WAIT = "still being copied"
     BUILD = "ready to build"
-
-
-class BuildError(Exception):
-    """The build machine is at fault, so the same clips are tried again."""
 
 
 # ── looking at the folder ────────────────────────────────────────────────────
@@ -160,55 +146,23 @@ def ready_text(name, report):
 
 
 # ── building ─────────────────────────────────────────────────────────────────
-def _stage(ep, name):
-    """Copy the clips to where the node can see them."""
-    base = os.path.join(STAGE_ON_X, name)
-    shutil.rmtree(base, ignore_errors=True)
-    for rel in plan.clips(ep) + plan.ignored(ep):
-        dst = os.path.join(base, "clips", rel)
-        os.makedirs(os.path.dirname(dst), exist_ok=True)
-        if rel in plan.ignored(ep):
-            open(dst, "wb").close()         # only its name is reported
-            continue
-        # cp clones the blocks inside one pool, so a big clip costs nothing.
-        subprocess.run(["cp", "--reflink=auto", "--", os.path.join(ep, rel), dst],
-                       check=True)
-        os.chmod(dst, 0o644)
-    os.chown(base, CT_ROOT, CT_ROOT)
-    return base
-
-
-def _build_there(name):
-    there = "%s/%s" % (STAGE_IN_CT, name)
-    limits = [arg for limit in LIMITS for arg in ("-p", limit)]
-    done = subprocess.run(
-        ["pct", "exec", NODE, "--", "systemd-run", "--quiet", "--wait", "--pipe",
-         "--collect", *limits, "python3", TOOL_IN_CT, there + "/clips",
-         MEDIA_IN_CT, there + "/work", there + "/out.mp4"],
-        capture_output=True, text=True, stdin=subprocess.DEVNULL)
-
-    last = (done.stderr.strip().splitlines() or ["no message"])[-1]
-    if done.returncode == EXIT_CLIP:
-        return None, last
-    if done.returncode != 0:
-        raise BuildError("exit %d: %s" % (done.returncode, last))
-    return json.loads(done.stdout), None
-
-
 def _build(root, name):
     """Returns what STATUS.txt should say."""
     ep = os.path.join(root, name)
-    base = _stage(ep, name)
+    clips = {rel: os.path.join(ep, rel) for rel in plan.clips(ep)}
+    base = node.stage(name, clips, names_only=plan.ignored(ep))
+    there = node.there(name)
     try:
-        report, problem = _build_there(name)
-        if problem:
-            return "PROBLEM. %s\n" % problem
+        report = node.run("episode.py", there + "/clips", node.MEDIA,
+                          there + "/work", there + "/out.mp4")
         with open(os.path.join(base, "out.mp4"), "rb") as made:
             _publish(os.path.join(root, title(name) + ".mp4"),
                      lambda fh: shutil.copyfileobj(made, fh))
         return ready_text(name, report)
+    except node.BadInput as err:
+        return "PROBLEM. %s\n" % err
     finally:
-        shutil.rmtree(base, ignore_errors=True)
+        node.clear(name)
 
 
 def _visit(root, name, seen, now):
@@ -227,7 +181,7 @@ def _visit(root, name, seen, now):
     say(status, "BUILDING. Started at %s.\n" % time.strftime("%H:%M"))
     try:
         text = _build(root, name)
-    except (BuildError, OSError, subprocess.CalledProcessError, ValueError) as err:
+    except (node.NodeError, OSError, subprocess.CalledProcessError, ValueError) as err:
         print("%s: %s" % (name, err), file=sys.stderr)
         say(status, "PROBLEM. The build machine failed, not your clips. "
                     "It tries again in 30 minutes.\n")

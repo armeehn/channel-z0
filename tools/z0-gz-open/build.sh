@@ -73,16 +73,12 @@ ffprobe -hide_banner -v error -show_entries format=duration \
 
 if [ "${1:-}" = "--install" ]; then
   echo "── install to $VILE:$DEST"
-  # `opens/` is deliberately NOT `cards/groundzero/`: that folder is the pool
-  # `coming_soon_gnd` shuffles to pad the hour, and an opening shuffled into
-  # the middle of its own slot is worse than no opening at all.
+  # reel.py takes the titles from here and puts them at the head of the file
+  # that the GROUND ZERO slots play.
   ssh "$VILE" "mkdir -p '$DEST'"
   scp "$WORK/$NAME.mp4" "$WORK/$NAME.nfo" "$VILE:$DEST/"
   ssh "$VILE" "ls -la '$DEST'"
   echo
-  echo "Installed.  It is in NO pool yet and airs nothing until:"
-  echo "  1. ErsatzTV rescans /media (it does so on its own within 6 h, or"
-  echo "     trigger it from the UI — do NOT null LastScan on the live DB)."
-  echo "  2. the gz_open content key and the 19:00 slot change are deployed"
-  echo "     (see docs/ground-zero-open.md · Putting it on air)."
+  echo "Installed.  The On Air watcher on x puts it into tonight's file"
+  echo "within a minute (see docs/ground-zero-open.md, On air)."
 fi
