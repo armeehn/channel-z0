@@ -10,8 +10,29 @@
 # The sliding accent marker exists so an hour of card does not read as a frozen
 # channel. It is a hard-edged brand-colour block on a track, no blur, no fade —
 # consistent with the rest of the station's furniture.
+#
+#   ./make-long-cards.sh                 both cards, into $Z0_CARDS_WORK
+#   ./make-long-cards.sh ground-zero     one of them
+#
+# Runs in LXC 111: chromium, ffmpeg, Pillow and the JetBrains Mono TTFs.
 set -euo pipefail
-cd /root/z0cards
+CARDS="$(cd "$(dirname "$0")" && pwd)"
+WORK="${Z0_CARDS_WORK:-/var/tmp/z0-cards}"
+mkdir -p "$WORK"
+cd "$WORK"
+
+# HTML -> PNG at 2x. The page is copied next to its art so the relative
+# <img> resolves; `render` scales it back to 640x480.
+shoot() {
+  local name="$1"
+  cp "$CARDS/${name}.html" .
+  if [ "$name" = ground-zero ]; then
+    python3 "$CARDS/../../tools/z0-gz-open/card_art.py" ground-zero-art.png
+  fi
+  chromium --headless --no-sandbox --disable-gpu --hide-scrollbars \
+    --window-size=640,480 --force-device-scale-factor=2 \
+    --screenshot="$WORK/${name}.png" "file://$WORK/${name}.html" 2>/dev/null
+}
 
 render() {
   local name="$1" y="$2" colour="$3"
@@ -31,6 +52,14 @@ render() {
 # (y 430-440) was inside the band the up-next strip and channel bug occupy,
 # so the one element whose whole job was to prove the channel is alive was
 # the element most likely to be covered up.
-render lab-hour    13 0xf0477d   # Riposte pink on the bone field
-render ground-zero 11 0xfe9a0d   # marigold on the ink field
+card() {
+  case "$1" in
+    lab-hour)    shoot "$1"; render "$1" 13 0xf0477d ;;   # Riposte pink on the bone field
+    ground-zero) shoot "$1"; render "$1" 11 0xfe9a0d ;;   # marigold on the ink field
+    *) echo "no such card: $1" >&2; return 1 ;;
+  esac
+}
+
+[ $# -gt 0 ] || set -- lab-hour ground-zero
+for name in "$@"; do card "$name"; done
 ls -la ./*-5min.mp4
