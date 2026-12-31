@@ -1,6 +1,6 @@
 # GROUND ZERO — opening titles
 
-**DOC NO. RL-Z0-GND-B · REV. F**
+**DOC NO. RL-Z0-GND-B · REV. G**
 
 A 60-second cold open for the nightly GROUND ZERO slot, played straight. A
 distress signal leaves Earth and is addressed to no one; it goes unanswered
@@ -17,9 +17,9 @@ audio.
 | | |
 |---|---|
 | Source | `tools/z0-gz-open/` |
-| Build | `tools/z0-gz-open/build.sh [--install]` |
+| Build | `tools/z0-gz-open/build.sh`, or `VILE=root@<playout node> build.sh --install` |
 | Output | `GROUND ZERO - OPENING TITLES.mp4` — 60.0 s, 640x480, 30 fps, H.264 + AAC |
-| Installs to | `/mnt/main-data/channelz0/opens/groundzero/` on vile |
+| Installs to | `/mnt/main-data/channelz0/opens/groundzero/` on the playout node |
 | Tags | `media`, `opens`, `groundzero` |
 
 ---
@@ -154,51 +154,46 @@ The ending is checked the same way rather than by ear: neither C nor C# may
 be anywhere near the level of the A and the E in the last 1.2 s. It measures
 **22:1**.
 
-## Putting it on air
+## On air
 
-**Installing the file airs nothing.** It lands in `opens/groundzero/`, which no
-pool selects, and it stays inert until the schedule names it. That is
-deliberate — `cards/groundzero/` is the pool `coming_soon_gnd` *shuffles* to
-pad the hour, and an opening shuffled into the middle of its own slot is worse
-than no opening at all.
+The titles open the 19:00 slot every night and the 22:00 encore Monday to
+Friday. They play once, inside the slot's own guide entry, and the COMING SOON
+card holds the rest of the hour.
 
-1. **Install and rescan.** `./build.sh --install` (from x), then let ErsatzTV
-   rescan `/media` (it does so on its own within six hours) or trigger it from
-   the UI. Do **not** `UPDATE LibraryPath SET LastScan = NULL` on the live DB.
-2. **Add the content key** to `playout/_content.yml`:
+    19:00                                                        19:58
+    ├ titles 1:00 ┤ card 5:00 ┤ card 5:00 ┤ … ┤ card, trimmed ┤
 
-   ```yaml
-     - search:
-       key: gz_open
-       query: 'type:other_video AND tag:opens AND tag:groundzero'
-       order: chronological
-   ```
+| Piece | Where |
+|---|---|
+| Content key | `gz_open` in `playout/_content.yml` |
+| Slot | `coming_soon(…, opening="gz_open")` in `tools/z0-build-schedule.py` |
+| Test | `tools/z0-gz-open/test_card.py`, CI job `titles` |
 
-3. **Open the slot with it** in `tools/z0-build-schedule.py`, ahead of the
-   existing `pad_until` and inside the same `epg_group`:
+**The titles stay in `opens/groundzero/`.** `cards/groundzero/` is the pool
+`coming_soon_gnd` *shuffles* to pad the hour, and an opening shuffled into the
+middle of its own slot is worse than no opening at all.
 
-   ```yaml
-     - count: 1
-       content: 'gz_open'
-   ```
+**An empty content pool is skipped in silence.** Install a file and let
+ErsatzTV index it before a schedule names it. Then deploy the schedule with
+`z0-day-align.py --redeploy` on the node, never by copying the file.
 
-   then regenerate `channel-z0.yml` (`--start-day thursday`) and redeploy the
-   playout. Both the 19:00 slot and the 22:00 encore take the same change.
+## The card
 
-Do steps 2 and 3 **after** the rescan has actually found the file. An empty
-content pool is skipped in silence — it does not error, it leaves a hole.
+`playout/cards/ground-zero.html`, 640x480. Its lockup is drawn by
+`tools/z0-gz-open/card_art.py` from `gzlogo.py`, so the titles cut to a card
+wearing the same mark. The first card carried the old reticle and aired from
+2026-08-14 to 2026-12-31. `test_card.py` now fails on one.
 
-> **Note.** The COMING SOON card in `playout/cards/ground-zero.html` still
-> carries the old reticle mark. It is a separate artefact, currently on air,
-> and it was left alone rather than re-rendered under a live slot — but it no
-> longer matches the programme's identity and should be reworked to the ZERØ
-> lockup above.
+    playout/cards/make-long-cards.sh ground-zero   # -> /var/tmp/z0-cards
+
+It replaces `cards/groundzero/GROUND ZERO - COMING SOON.mp4` on the node, same
+path and same five minutes, so nothing in the schedule moves.
 
 ---
 
 <table>
 <tr>
-<td><b>DOC NO. RL-Z0-GND-B</b><br>REV. F · EST. 2026</td>
+<td><b>DOC NO. RL-Z0-GND-B</b><br>REV. G · EST. 2026</td>
 <td align="right"><b>PARRY ♻ RIPOSTE ♻ RECYCLE ♻ REPEAT</b><br>Riposte Laboratories Inc.</td>
 </tr>
 </table>
