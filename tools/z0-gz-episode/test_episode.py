@@ -145,22 +145,23 @@ def test_there_is_always_an_empty_episode(tmp):
 def test_a_pass_over_the_folder(tmp):
     """Build, report, and try again only when trying again can help."""
     import drop
-    root, stage = os.path.join(tmp, "share"), os.path.join(tmp, "stage")
+    import node
+    root, stage = os.path.join(tmp, "share"), os.path.join(tmp, "media/.z0-episodes")
     ep, video = root + "/episode-01", root + "/EPISODE 01.mp4"
     touch(ep, "1 Contact/a.mp4")
     calls, answer = [], {}
 
-    def build(name):
-        calls.append(sorted(os.listdir(os.path.join(stage, name, "clips"))))
+    def build(tool, *args):
+        calls.append(sorted(os.listdir(os.path.join(stage, "episode-01/clips"))))
         if "error" in answer:
-            raise drop.BuildError(answer["error"])
-        if "problem" not in answer:
-            touch(os.path.join(stage, name), "out.mp4")
-        return {"seconds": 60.0, "parts": [], "ignored": [], "warnings": []}, \
-            answer.get("problem")
+            raise node.NodeError(answer["error"])
+        if "problem" in answer:
+            raise node.BadInput(answer["problem"])
+        touch(os.path.join(stage, "episode-01"), "out.mp4")
+        return {"seconds": 60.0, "parts": [], "ignored": [], "warnings": []}
 
-    real = (drop._build_there, drop.STAGE_ON_X, drop.STATE, drop.SETTLE_S, drop.os.chown)
-    drop._build_there, drop.STAGE_ON_X = build, stage
+    real = (node.run, node.MEDIA_ON_X, drop.STATE, drop.SETTLE_S, drop.os.chown)
+    node.run, node.MEDIA_ON_X = build, os.path.join(tmp, "media")
     drop.STATE, drop.SETTLE_S = os.path.join(tmp, "state/state.json"), 0
     drop.os.chown = lambda *a: None
 
@@ -192,8 +193,7 @@ def test_a_pass_over_the_folder(tmp):
         check(sorted(os.listdir(root)) == ["EPISODE 01.mp4", "HOW TO.txt",
               "episode-01", "episode-02"], "the folder holds %r" % os.listdir(root))
     finally:
-        (drop._build_there, drop.STAGE_ON_X, drop.STATE, drop.SETTLE_S,
-         drop.os.chown) = real
+        node.run, node.MEDIA_ON_X, drop.STATE, drop.SETTLE_S, drop.os.chown = real
 
 
 def test_links_are_not_followed(tmp):

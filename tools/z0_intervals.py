@@ -43,7 +43,7 @@ CONTENT_SECONDS = {
     "pl_short_subjects": 105, "pl_prelinger": 954, "pl_cartoon_block_ii": 396,
     "bumps_math": 12, "bumps_glitch": 12, "bumps_lsys": 14,
     "promos_merch": 15, "promos_projects": 18,
-    "gz_open": 60,
+    "gz_tonight": 3600,
 }
 DEFAULT_CONTENT_SECONDS = 600
 

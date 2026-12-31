@@ -127,12 +127,14 @@ def encode(src, dst, shape, frames, framing, gain):
           "-video_track_timescale", "15360", "-c:a", "pcm_s16le", "-f", "mov", dst])
 
 
-def join(parts, listing, dst):
-    """The picture is copied, so it is encoded once and not twice."""
+def join(parts, listing, dst, seconds=None):
+    """The picture is copied, so it is encoded once and not twice.  With
+    `seconds` the end is cut there, to the frame."""
     with open(listing, "w", encoding="utf-8") as fh:
         for path in parts:
             fh.write("file '%s'\n" % path.replace("'", "'\\''"))
 
     _run(["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
           "-f", "concat", "-safe", "0", "-i", listing, "-c:v", "copy",
-          "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", dst])
+          "-c:a", "aac", "-b:a", "160k", *([] if seconds is None else ["-t", str(seconds)]),
+          "-movflags", "+faststart", dst])

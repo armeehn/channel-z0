@@ -174,7 +174,7 @@ def strand_to_next(title, content, minutes, discard=6):
             {"epg_group": False}]
 
 
-def coming_soon(title, card, until, discard=6, opening=None):
+def coming_soon(title, card, until, discard=6):
     """A slot that is reserved but has no programme yet: the card HOLDS the
     whole block. Nothing else airs in it.
 
@@ -209,16 +209,12 @@ def coming_soon(title, card, until, discard=6, opening=None):
     hour of a genuinely static frame reads as a frozen channel rather than a
     held slot.
 
-    `opening` is the programme's own title sequence. It plays once, on the
-    hour, inside the same guide entry, and then the card holds the rest. It is
-    the programme's furniture and not other programming, so the slot is still
-    blocked off."""
-    head = []
-    if opening:
-        head = [{"count": 1, "content": opening, "custom_title": title}]
+    GROUND ZERO books its own file here in place of a card. That file holds
+    either tonight's episode or the titles and the card, and is swapped
+    without touching the schedule: see tools/z0-gz-episode/reel.py. It is
+    longer than any slot, so `trim` always cuts it on the clock."""
     return [
         {"epg_group": True},
-        *head,
         {
             "pad_until": until,
             "tomorrow": False,
@@ -300,17 +296,15 @@ def day_plan(name, spec):
 
     # ── Early evening ─────────────────────────────────────────────────────────
     # 19:00 GROUND ZERO and 00:00 SIGN-OFF are the two fixed points that never
-    # move — the station's heartbeat. GROUND ZERO has no footage yet, so the
-    # slot is held at the right time: it opens on the programme's titles and
-    # the COMING SOON card holds the rest of the hour. The shape of the day is
-    # the point, and the card is what tells a viewer the slot is reserved
-    # rather than broken.
+    # move — the station's heartbeat. GROUND ZERO plays one file that is
+    # swapped from the On Air folder: tonight's episode, or the programme's
+    # titles and the COMING SOON card when there is none. The guide cannot
+    # know which, two days ahead, so it only names the programme.
     P.append({"sequence": "weather_break"})
     nb_title, nb_content = spec.get(
         "neighbourhood", ("THE NEIGHBOURHOOD DESK", "pl_neighbourhood"))
     P += strand(nb_title, nb_content, "19:00")
-    P += coming_soon("GROUND ZERO — COMING SOON", "coming_soon_gnd", "20:00",
-                     opening="gz_open")
+    P += coming_soon("GROUND ZERO", "gz_tonight", "20:00")
 
     # ── Prime ─────────────────────────────────────────────────────────────────
     P += programme(*spec["prime"])
@@ -347,9 +341,8 @@ def day_plan(name, spec):
         P.append({"sequence": "station_break"})
     else:
         P += strand("SHORT SUBJECTS", "pl_short_subjects", "22:00")
-        P += coming_soon("GROUND ZERO ENCORE — COMING SOON",
-                         "coming_soon_gnd", "23:00", opening="gz_open")
-        # No SHORT SUBJECTS strand after this break: the COMING SOON card
+        P += coming_soon("GROUND ZERO — ENCORE", "gz_tonight", "23:00")
+        # No SHORT SUBJECTS strand after this break: GROUND ZERO's reel
         # above already pads to 23:00 with `trim`, so the clock is AT 23:00
         # when the break starts and a `pad_until: 23:00` here would name a
         # time already gone -- which schedules nothing at all rather than

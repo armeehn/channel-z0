@@ -130,6 +130,8 @@ jobs:
       # and sound checks print SKIPPED. Run those on the playout node.
       - name: GROUND ZERO episode maker
         run: python3 tools/z0-gz-episode/test_episode.py
+      - name: GROUND ZERO On Air folder
+        run: python3 tools/z0-gz-episode/test_air.py
 
 # Not run here, and each for a reason rather than an oversight:
 #

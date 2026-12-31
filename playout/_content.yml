@@ -455,17 +455,12 @@ content:
     query: 'type:other_video AND tag:cards AND tag:labhour'
     order: shuffle
 
+  # ── What GROUND ZERO plays tonight: one 70-minute file, swapped in place by
+  #    tools/z0-gz-episode/. It holds an approved episode, or the titles and
+  #    the COMING SOON card. Always the same length, so a swap needs no scan.
   - search:
-    key: coming_soon_gnd
-    query: 'type:other_video AND tag:cards AND tag:groundzero'
-    order: shuffle
-
-  # ── GROUND ZERO's opening titles, one 60 s file. Booked with `count: 1` at
-  #    the head of the slot and never padded. It lives in opens/ and not in
-  #    cards/groundzero, or the pool above would shuffle it into the hour.
-  - search:
-    key: gz_open
-    query: 'type:other_video AND tag:opens AND tag:groundzero'
+    key: gz_tonight
+    query: 'type:other_video AND tag:tonight AND tag:groundzero'
     order: chronological
 
   # ── Station intervals. Generative art rendered by tools/z0-generative.py:

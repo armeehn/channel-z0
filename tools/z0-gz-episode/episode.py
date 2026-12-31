@@ -23,7 +23,7 @@ import plan
 TARGET_LUFS = -16.0         # tools/normalize-ad.sh uses the same
 MAX_GAIN_DB = 24.0          # past this it is mostly hiss
 NO_SOUND_LUFS = -55.0
-SLOT_S = 3600
+SLOT_S = 56 * 60           # the encore, the shorter of the two
 WORKERS = 2
 EXIT_CLIP = 3               # 2 is what python says when it cannot find a script
 
@@ -122,7 +122,7 @@ def build(ep, media_dir, work, out):
 
     warnings = [w for _, _, some in made for w in some]
     if total > SLOT_S * media.FPS:
-        warnings.append("It is longer than its 1 hour slot.")
+        warnings.append("It is longer than its 56 minute slot. The end is cut.")
 
     shutil.copyfile(joined, out + ".part")
     os.replace(out + ".part", out)

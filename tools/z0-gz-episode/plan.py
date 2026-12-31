@@ -25,6 +25,9 @@ SHOW = "groundzero"
 # Relative to the station's media folder.
 TITLES_FILE = "opens/groundzero/GROUND ZERO - OPENING TITLES.mp4"
 CARD_FILE = "transitions/groundzero/z0-tr-groundzero-%s.mp4"
+HOLD_FILE = "cards/groundzero/GROUND ZERO - COMING SOON.mp4"
+REEL_FILE = "tonight/groundzero/GROUND ZERO - TONIGHT.mp4"
+ART_DIR = "generative"
 TITLES_LABEL = "Opening titles"
 
 CLIP_TYPES = {".mp4", ".mov", ".m4v", ".mkv", ".avi", ".webm", ".mts", ".m2ts",
