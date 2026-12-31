@@ -96,20 +96,22 @@ smart_collections:
     query: 'type:other_video AND (genre:Industrial OR genre:Educational)'
 
   # ── Features ───────────────────────────────────────────────────────────────
+  # Capped at 3 hours: these air at 20:00, and one that runs past midnight eats
+  # the next day. tools/test_prime_length.py says how.
   - name: Z0 Features Noir
-    query: 'type:other_video AND tag:noir'
+    query: 'type:other_video AND tag:noir AND minutes:[0 TO 180]'
 
   - name: Z0 Features SciFi and Horror
-    query: 'type:other_video AND tag:scifi'
+    query: 'type:other_video AND tag:scifi AND minutes:[0 TO 180]'
 
   - name: Z0 Features Documentary
-    query: 'type:other_video AND tag:docs'
+    query: 'type:other_video AND tag:docs AND minutes:[0 TO 180]'
 
   - name: Z0 Features Classics
-    query: 'type:other_video AND tag:classics'
+    query: 'type:other_video AND tag:classics AND minutes:[0 TO 180]'
 
   - name: Z0 Features Cult
-    query: 'type:other_video AND tag:cult'
+    query: 'type:other_video AND tag:cult AND minutes:[0 TO 180]'
 
   - name: Z0 Features Daytime Safe
     query: 'type:other_video AND genre:Feature NOT mpaa:Z0-LATE NOT tag:review-nonpd'
@@ -123,7 +125,7 @@ smart_collections:
       were airing inside the 06:30 and 16:00 daytime blocks.
 
   - name: Z0 Serial Chapters
-    query: 'type:other_video AND tag:serials'
+    query: 'type:other_video AND tag:serials AND minutes:[0 TO 180]'
 
   # ── Canadian content ───────────────────────────────────────────────────────
   # Neither of these had ever been on air: both folders were in the library
