@@ -460,6 +460,14 @@ content:
     query: 'type:other_video AND tag:cards AND tag:groundzero'
     order: shuffle
 
+  # ── GROUND ZERO's opening titles, one 60 s file. Booked with `count: 1` at
+  #    the head of the slot and never padded. It lives in opens/ and not in
+  #    cards/groundzero, or the pool above would shuffle it into the hour.
+  - search:
+    key: gz_open
+    query: 'type:other_video AND tag:opens AND tag:groundzero'
+    order: chronological
+
   # ── Station intervals. Generative art rendered by tools/z0-generative.py:
   #    Glitchsheet chains — a numpy source, a palette, and about half the time
   #    an ffglitch codec pass — assembled into ~55 s pieces. Shuffled, and
